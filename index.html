@@ -44,6 +44,16 @@
     }
     h1 { font-size: 1.15rem; margin: 0; }
     .sub { color: var(--muted); font-size: 0.85rem; margin: 2px 0 0; }
+    .goal {
+      background: var(--card);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .goal strong { color: var(--ink); }
     .controls-row {
       display: flex;
       flex-wrap: wrap;
@@ -149,6 +159,7 @@
     }
     .req-note { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
     button.primary { background: var(--accent); color: #19130c; font-weight: 700; border-color: var(--accent); }
+    button.secondary { background: #26211d; color: var(--ink); border-color: var(--accent); text-align: center; }
     .log {
       margin-top: 14px;
       font-size: 0.86rem;
@@ -172,6 +183,10 @@
         <button type="button" class="mode-btn" id="modeTimed" onclick="setMode('timed')">Timed</button>
         <button type="button" class="mode-btn active" id="modeCasual" onclick="setMode('casual')">Casual</button>
       </div>
+    </div>
+
+    <div class="goal">
+      <strong>Goal:</strong> Finish all 5 stalls with <strong>Score 80+</strong> and <strong>Risk 35 or lower</strong>. (In Timed mode, faster picks add bonus points.)
     </div>
 
     <div class="gates">
@@ -409,6 +424,48 @@
       return { unlocked: missing.length === 0, reason: missing.join(" · ") };
     }
 
+    function buildAuditReport() {
+      const passed = score >= 80 && risk <= 35;
+      return {
+        title: "Sidobruli: The Lantern Audit",
+        mode,
+        passed,
+        score,
+        speedBonusTotal,
+        trust,
+        affinityTier,
+        risk,
+        questState,
+        barkHistory: [...barkHistory]
+      };
+    }
+
+    async function copyAuditJson(btn) {
+      const payload = JSON.stringify(buildAuditReport(), null, 2);
+      const logEl = document.getElementById("log");
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(payload);
+        } else {
+          const area = document.createElement("textarea");
+          area.value = payload;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          document.body.removeChild(area);
+        }
+        btn.textContent = "Copied Audit JSON";
+        logEl.className = "log ok";
+        logEl.textContent = "Audit JSON copied to clipboard.";
+      } catch (err) {
+        logEl.className = "log warn";
+        logEl.textContent = "Clipboard blocked by browser frame; check console or re-try.";
+      }
+    }
+
     function syncGateSelectors() {
       document.getElementById("questSelect").value = questState;
       document.getElementById("affinitySelect").value = affinityTier;
@@ -551,11 +608,11 @@
         document.getElementById("clue").textContent =
           `Score: ${score} (+${speedBonusTotal} speed) · Trust: ${trust} (${affinityTier}) · Risk: ${risk} · Barks: ${barkHistory.join(" → ") || "none"}`;
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn primary";
-        btn.textContent = "Play Again";
-        btn.onclick = () => {
+        const replayBtn = document.createElement("button");
+        replayBtn.type = "button";
+        replayBtn.className = "choice-btn primary";
+        replayBtn.textContent = "Play Again";
+        replayBtn.onclick = () => {
           idx = 0;
           score = 0;
           trust = 70;
@@ -566,7 +623,15 @@
           barkHistory = [];
           render();
         };
-        actionsEl.appendChild(btn);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "choice-btn secondary";
+        copyBtn.textContent = "Copy Audit JSON";
+        copyBtn.onclick = () => copyAuditJson(copyBtn);
+
+        actionsEl.appendChild(replayBtn);
+        actionsEl.appendChild(copyBtn);
         return;
       }
 
