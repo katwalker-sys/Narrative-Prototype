@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sidobruli: The Lantern Audit — Narrative Prototype</title>
+  <title>Sidobruli: Lantern Audit</title>
   <style>
     :root {
-      --bg: #f6f4ee;
-      --card: #ffffff;
-      --ink: #1f2421;
-      --muted: #5a635d;
-      --accent: #2f5d50;
-      --accent-soft: #e6efe9;
-      --warn: #8a4b08;
-      --warn-soft: #fdf3e7;
-      --border: #d7ddd7;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg: #12100e;
+      --panel: #1d1916;
+      --card: #26211d;
+      --ink: #f4ece1;
+      --muted: #b9aa99;
+      --accent: #e09f3e;
+      --ok: #5aa97d;
+      --warn: #e06d53;
+      --border: #3a322c;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,291 +22,579 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
-      padding: 20px;
+      padding: 16px;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
-    header {
+    .game {
+      max-width: 740px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .badge {
-      font-size: 0.8rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .npc-btn {
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 8px;
-      cursor: pointer;
-      margin-bottom: 8px;
-    }
-    .npc-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      font-weight: 600;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
-    }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    select, button.action {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.9rem;
-    }
-    button.action {
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-    }
-    button.action.warn {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border: 1px solid #e6c39c;
-    }
-    .dialogue-box {
-      border-left: 4px solid var(--accent);
-      background: #fafbf9;
-      padding: 12px 14px;
-      border-radius: 8px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
       margin-bottom: 12px;
     }
-    .dialogue-box.softlock {
-      border-left-color: var(--warn);
-      background: var(--warn-soft);
+    h1 { font-size: 1.15rem; margin: 0; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin: 2px 0 0; }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
-    .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
-    pre {
-      margin: 0;
-      padding: 12px;
-      background: #171c19;
-      color: #e6efe9;
-      border-radius: 8px;
-      font-family: var(--mono);
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .pill.urgent { border-color: var(--warn); color: var(--warn); }
+    .pill.hidden { display: none; }
+    .gates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+    .gates label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    .gates select {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.84rem;
+    }
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-radius: 999px;
+      padding: 4px 10px;
       font-size: 0.8rem;
-      overflow-x: auto;
+      cursor: pointer;
     }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mode-btn.active { background: var(--accent); color: #19130c; font-weight: 700; }
+    .timer-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--card);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .timer-bar.hidden { display: none; }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+    .timer-fill.urgent { background: var(--warn); }
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .npc { font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .quote { line-height: 1.5; margin: 0 0 10px; }
+    .clue { font-size: 0.88rem; color: var(--muted); }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    button.choice-btn {
+      background: #2f2823;
+      color: var(--ink);
+      border: 1px solid #52473e;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    button.choice-btn:hover:not(:disabled) { border-color: var(--accent); background: #382f28; }
+    button.choice-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    .req-note { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    button.primary { background: var(--accent); color: #19130c; font-weight: 700; border-color: var(--accent); }
+    .log {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      min-height: 44px;
+    }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <div class="game">
+    <div class="top">
       <div>
         <h1>Sidobruli: The Lantern Audit</h1>
-        <div class="meta">Engine-free narrative state &amp; bark-ID simulator (original IP prototype)</div>
+        <div class="sub" id="progress">Stall 1 of 5</div>
       </div>
-      <span class="badge">Registrar v1.0.0</span>
-    </header>
-
-    <div class="grid">
-      <aside class="card" id="npcList"></aside>
-      <main class="card">
-        <div class="meta" id="npcMeta"></div>
-
-        <div class="controls">
-          <div>
-            <label for="stateSelect">Quest State</label>
-            <select id="stateSelect">
-              <option value="locked">locked</option>
-              <option value="available">available</option>
-              <option value="in_progress">in_progress</option>
-              <option value="ready_to_turn_in">ready_to_turn_in</option>
-              <option value="completed">completed</option>
-            </select>
-          </div>
-          <div>
-            <label for="affinitySelect">Affinity Tier (0–4)</label>
-            <select id="affinitySelect">
-              <option value="0">0</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="row-actions">
-          <button class="action warn" id="softLockBtn" type="button">Simulate Missing Crate / Soft-Lock</button>
-          <button class="action" id="resetBtn" type="button" style="max-width:160px;">Reset NPC</button>
-        </div>
-
-        <div class="dialogue-box" id="dialogueBox">
-          <div class="meta" id="barkIdLabel"></div>
-          <div id="barkLine"></div>
-        </div>
-
-        <label>Live Inspector (Resolved Record)</label>
-        <pre id="inspector"></pre>
-      </main>
+      <div class="mode-toggle" role="group" aria-label="Game mode">
+        <button type="button" class="mode-btn" id="modeTimed" onclick="setMode('timed')">Timed</button>
+        <button type="button" class="mode-btn active" id="modeCasual" onclick="setMode('casual')">Casual</button>
+      </div>
     </div>
+
+    <div class="gates">
+      <label>
+        Quest State:
+        <select id="questSelect" onchange="setQuestState(this.value)">
+          <option value="open_audit">open_audit</option>
+          <option value="crate_missing">crate_missing</option>
+          <option value="audit_closed">audit_closed</option>
+        </select>
+      </label>
+      <label>
+        Affinity Tier:
+        <select id="affinitySelect" onchange="setAffinityTier(this.value)">
+          <option value="strained">strained</option>
+          <option value="neutral" selected>neutral</option>
+          <option value="trusted">trusted</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="controls-row">
+      <div class="stats">
+        <span class="pill hidden" id="timerPill">Time: <strong id="timeLeft">20s</strong></span>
+        <span class="pill">Score: <strong id="score">0</strong></span>
+        <span class="pill">Trust: <strong id="trust">70</strong></span>
+        <span class="pill">Risk: <strong id="risk">0</strong></span>
+      </div>
+    </div>
+
+    <div class="timer-bar hidden" id="timerBar">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="npc" id="npc"></div>
+      <p class="quote" id="quote"></p>
+      <div class="clue" id="clue"></div>
+    </div>
+
+    <div class="actions" id="actions"></div>
+    <div class="log" id="log">Inspect each lantern stall, resolve missing crates cleanly, and finish the shift.</div>
   </div>
 
   <script>
-    const REGISTRAR = {
-      settlement_id: "sidobruli_square",
-      version: "1.0.0",
-      npcs: [
-        {
-          npc_id: "npc_mirelle",
-          name: "Mirelle",
-          role: "Herbalist & Vendor",
-          schedule: { active_window: "07:00-19:00", zone: "Mossy Greenhouse & Market Stall" },
-          voice_tag: "dry_pragmatic_pressed_leaf",
-          system_hooks: ["crafting_vendor", "gifting", "tea_buffs"],
-          quest_flags: { quest_id: "q_shade_saves_petals", state: "available", affinity_tier: 1, soft_lock_override: "accept_bakery_receipt_or_fresh_trillium" },
-          bark_ids: { idle: "bark_mirelle_idle_01", quest_offer: "bark_mirelle_offer_shade", quest_complete: "bark_mirelle_done_shade", fallback: "bark_mirelle_fallback_sun" }
-        },
-        {
-          npc_id: "npc_bram",
-          name: "Bram",
-          role: "Logistics Clerk & Quest Giver",
-          schedule: { active_window: "06:00-21:00", zone: "Dockside Ledger Desk" },
-          voice_tag: "earnest_overplanner_clipboard",
-          system_hooks: ["town_board", "delivery_streaks"],
-          quest_flags: { quest_id: "q_count_dont_panic", state: "in_progress", affinity_tier: 1, soft_lock_override: "allow_archivist_waiver_turnin" },
-          bark_ids: { idle: "bark_bram_idle_01", quest_offer: "bark_bram_offer_ledger", quest_complete: "bark_bram_done_ledger", fallback: "bark_bram_fallback_audit" }
-        },
-        {
-          npc_id: "npc_tilly",
-          name: "Tilly",
-          role: "Event Trigger & Decor Supplier",
-          schedule: { active_window: "16:00-00:00", zone: "Henge Plaza & Bell Tower" },
-          voice_tag: "cheerful_instigator_twine",
-          system_hooks: ["evening_festivals", "decor_blueprints"],
-          quest_flags: { quest_id: "q_twine_for_the_tide", state: "locked", affinity_tier: 0, soft_lock_override: "auto_unlock_at_dusk_bell" },
-          bark_ids: { idle: "bark_tilly_idle_01", quest_offer: "bark_tilly_offer_twine", quest_complete: "bark_tilly_done_twine", fallback: "bark_tilly_fallback_bell" }
-        },
-        {
-          npc_id: "npc_oswin",
-          name: "Oswin",
-          role: "Hearth Provisioner",
-          schedule: { active_window: "04:30-15:00", zone: "Stone Oven Alley" },
-          voice_tag: "warm_deadpan_crust_timer",
-          system_hooks: ["stamina_meals", "neighborhood_alibis"],
-          quest_flags: { quest_id: "q_cooling_soup_protocol", state: "available", affinity_tier: 1, soft_lock_override: "serve_reheated_portion_if_late" },
-          bark_ids: { idle: "bark_oswin_idle_01", quest_offer: "bark_oswin_offer_soup", quest_complete: "bark_oswin_done_soup", fallback: "bark_oswin_fallback_oven" }
-        },
-        {
-          npc_id: "npc_pippa",
-          name: "Pippa",
-          role: "Lore Indexer & Affinity Guide",
-          schedule: { active_window: "09:00-18:00", zone: "Trillium Reading Room" },
-          voice_tag: "pedantic_sweetheart_crossref",
-          system_hooks: ["codex_entries", "gift_hints"],
-          quest_flags: { quest_id: "q_margin_notes", state: "ready_to_turn_in", affinity_tier: 2, soft_lock_override: "grant_provisional_waiver_copy" },
-          bark_ids: { idle: "bark_pippa_idle_01", quest_offer: "bark_pippa_offer_notes", quest_complete: "bark_pippa_done_notes", fallback: "bark_pippa_fallback_index" }
+    const SECONDS_PER_STALL = 20;
+
+    const ROUNDS = [
+      {
+        npc: "Mirelle — Dockside Tally",
+        barkId: "bark_mirelle_tally_01",
+        softLockBarkId: "bark_mirelle_timeout_sl",
+        quote: "“My ledger says twelve brass lanterns, but the third crate never came off the barge.”",
+        clue: "Manifest shows: 12 billed, 9 stacked, barge seal intact.",
+        choices: [
+          {
+            label: "Log Missing Crate & Issue Receipt",
+            barkId: "bark_mirelle_receipt_ok",
+            lockedBarkId: "bark_mirelle_receipt_locked",
+            requires: { questState: ["open_audit", "crate_missing"] },
+            dScore: 25, dTrust: 10, dRisk: -5,
+            note: "Clean audit trail recorded."
+          },
+          {
+            label: "Approve Ledger As-Is",
+            barkId: "bark_mirelle_rubber_stamp",
+            dScore: -15, dTrust: 5, dRisk: 30,
+            note: "Rubber-stamped short crate; risk jumped."
+          },
+          {
+            label: "Freeze Stall & Confiscate",
+            barkId: "bark_mirelle_freeze_warn",
+            lockedBarkId: "bark_mirelle_freeze_gated",
+            requires: { affinityTier: ["neutral", "trusted"] },
+            dScore: -10, dTrust: -25, dRisk: 5,
+            note: "Over-escalated a shipping delay."
+          }
+        ]
+      },
+      {
+        npc: "Bram — Wicksmith",
+        barkId: "bark_bram_wick_02",
+        softLockBarkId: "bark_bram_timeout_sl",
+        quote: "“Oil’s thin tonight, so I swapped in tallow cores. Still burns bright enough for the bell.”",
+        clue: "Spec requires: lamp oil only for harbor beacons.",
+        choices: [
+          {
+            label: "Flag Spec Mismatch + Offer Loaner",
+            barkId: "bark_bram_loaner_trusted",
+            lockedBarkId: "bark_bram_loaner_locked",
+            requires: { affinityTier: ["neutral", "trusted"] },
+            dScore: 25, dTrust: 10, dRisk: -5,
+            note: "Safety preserved without halting trade."
+          },
+          {
+            label: "Ignore Tallow Swap",
+            barkId: "bark_bram_ignore_risk",
+            dScore: -20, dTrust: 10, dRisk: 35,
+            note: "Sooty beacons raised audit risk."
+          },
+          {
+            label: "Fine Double on Spot",
+            barkId: "bark_bram_fine_strict",
+            dScore: 5, dTrust: -20, dRisk: 10,
+            note: "Collector trust dropped."
+          }
+        ]
+      },
+      {
+        npc: "Tilly — Night Courier",
+        barkId: "bark_tilly_gate_03",
+        softLockBarkId: "bark_tilly_timeout_sl",
+        quote: "“Soft-lock at Gate C—the clerk’s stamp is missing, so nobody can clear the last crate.”",
+        clue: "Status: Soft-lock (missing crate voucher).",
+        choices: [
+          {
+            label: "Use Provisional Stamp (Soft-Lock Fix)",
+            barkId: "bark_tilly_stamp_trusted",
+            lockedBarkId: "bark_tilly_stamp_locked",
+            requires: {
+              questState: ["crate_missing", "open_audit"],
+              affinityTier: ["trusted"],
+              barkHistory: ["bark_mirelle_receipt_ok"]
+            },
+            dScore: 30, dTrust: 10, dRisk: 0,
+            note: "Unblocked Gate C with a trusted voucher."
+          },
+          {
+            label: "Leave Queue Locked",
+            barkId: "bark_tilly_queue_locked",
+            dScore: -25, dTrust: -20, dRisk: 15,
+            note: "Shift stalled under backlog."
+          },
+          {
+            label: "Bypass Verification",
+            barkId: "bark_tilly_bypass_risk",
+            dScore: -10, dTrust: 5, dRisk: 35,
+            note: "Skipped checks; high risk."
+          }
+        ]
+      },
+      {
+        npc: "Oswin — Glassblower",
+        barkId: "bark_oswin_scrap_04",
+        softLockBarkId: "bark_oswin_timeout_sl",
+        quote: "“Two chimneys cracked in transit. I already melted scrap to replace them.”",
+        clue: "Replacement count matches defect log.",
+        choices: [
+          {
+            label: "Verify Scrap & Close Ticket",
+            barkId: "bark_oswin_close_ok",
+            dScore: 25, dTrust: 15, dRisk: -10,
+            note: "Exact match verified."
+          },
+          {
+            label: "Demand Full Re-Audit",
+            barkId: "bark_oswin_reaudit",
+            dScore: 0, dTrust: -15, dRisk: 5,
+            note: "Delayed closing for no new defect."
+          },
+          {
+            label: "Write Off Without Check",
+            barkId: "bark_oswin_writeoff",
+            dScore: -15, dTrust: 5, dRisk: 25,
+            note: "Unverified write-off."
+          }
+        ]
+      },
+      {
+        npc: "Pippa — Harbor Warden",
+        barkId: "bark_pippa_signoff_05",
+        softLockBarkId: "bark_pippa_timeout_sl",
+        quote: "“Final bell’s coming up. Ready to sign off the night’s lantern audit?”",
+        clue: "Wrap up with a clear summary for the registrar.",
+        choices: [
+          {
+            label: "Submit Clean Audit Report",
+            barkId: "bark_pippa_report_ok",
+            lockedBarkId: "bark_pippa_report_locked",
+            requires: {
+              questState: ["open_audit", "audit_closed"],
+              barkHistory: ["bark_oswin_close_ok"]
+            },
+            dScore: 25, dTrust: 10, dRisk: -10,
+            note: "Shift closed on schedule."
+          },
+          {
+            label: "Pad Numbers to Hit Quota",
+            barkId: "bark_pippa_pad_risk",
+            dScore: -30, dTrust: -15, dRisk: 40,
+            note: "Falsified tally triggered review."
+          },
+          {
+            label: "Defer Sign-Off to Dawn",
+            barkId: "bark_pippa_defer",
+            dScore: 5, dTrust: -10, dRisk: 10,
+            note: "Carried unfinished notes forward."
+          }
+        ]
+      }
+    ];
+
+    let idx = 0, score = 0, trust = 70, risk = 0, speedBonusTotal = 0;
+    let questState = "open_audit";
+    let affinityTier = "neutral";
+    let barkHistory = [];
+    let mode = "casual";
+    let timeLeft = SECONDS_PER_STALL;
+    let timerId = null;
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    function deriveAffinityTier(trustValue) {
+      if (trustValue >= 75) return "trusted";
+      if (trustValue <= 40) return "strained";
+      return "neutral";
+    }
+
+    function checkChoiceUnlocked(choice) {
+      const req = choice.requires;
+      if (!req) return { unlocked: true, reason: "" };
+      const missing = [];
+      if (req.questState && !req.questState.includes(questState)) {
+        missing.push(`questState: ${req.questState.join(" / ")}`);
+      }
+      if (req.affinityTier && !req.affinityTier.includes(affinityTier)) {
+        missing.push(`affinityTier: ${req.affinityTier.join(" / ")}`);
+      }
+      if (req.barkHistory && req.barkHistory.length > 0) {
+        const missingBarks = req.barkHistory.filter((id) => !barkHistory.includes(id));
+        if (missingBarks.length > 0) {
+          missing.push(`barkHistory: ${missingBarks.join(", ")}`);
         }
-      ]
-    };
+      }
+      return { unlocked: missing.length === 0, reason: missing.join(" · ") };
+    }
 
-    const BARK_TABLE = {
-      bark_mirelle_idle_01: "Shade saves petals. Clipboards don't.",
-      bark_mirelle_offer_shade: "Take the bakery receipt if the trillium runs late—auditors love paper.",
-      bark_mirelle_done_shade: "Tea's steeped. Try not to spill it on Bram's ledger.",
-      bark_mirelle_fallback_sun: "[OVERRIDE] Missing crate flagged—routing to bakery_receipt_or_fresh_trillium.",
-      bark_bram_idle_01: "Three crates accounted for; one is behaving like folklore.",
-      bark_bram_offer_ledger: "Count first, panic second. Sundown waits for no clerk.",
-      bark_bram_done_ledger: "Stamped and balanced. Even the soup survived.",
-      bark_bram_fallback_audit: "[OVERRIDE] Soft-lock caught—accepting Pippa's archivist waiver.",
-      bark_tilly_idle_01: "Got twine? I've got three rumors and a lantern pole.",
-      bark_tilly_offer_twine: "Help me string the plaza before the inspector checks knots.",
-      bark_tilly_done_twine: "Glow secured. Nobody tell the guild how fast that was.",
-      bark_tilly_fallback_bell: "[OVERRIDE] Dusk bell triggered early—auto-unlocking twine prep.",
-      bark_oswin_idle_01: "Crust is golden. Audit is still warming up.",
-      bark_oswin_offer_soup: "Carry two bowls before the ledger cools into concrete.",
-      bark_oswin_done_soup: "Warmth delivered. That counts as diplomacy here.",
-      bark_oswin_fallback_oven: "[OVERRIDE] Late turn-in—serving reheated portion with receipt.",
-      bark_pippa_idle_01: "Footnote four says this happened in Year 12, too.",
-      bark_pippa_offer_notes: "Bring me the margin tally and I'll draft a provisional waiver.",
-      bark_pippa_done_notes: "Cross-referenced. Bureaucracy is just slow affection.",
-      bark_pippa_fallback_index: "[OVERRIDE] Missing tally—issuing provisional_waiver_copy."
-    };
+    function syncGateSelectors() {
+      document.getElementById("questSelect").value = questState;
+      document.getElementById("affinitySelect").value = affinityTier;
+    }
 
-    const baseline = JSON.parse(JSON.stringify(REGISTRAR.npcs));
-    let npcs = JSON.parse(JSON.stringify(REGISTRAR.npcs));
-    let activeIndex = 0;
-    let softLockActive = false;
+    function setQuestState(nextState) {
+      questState = nextState;
+      render();
+    }
 
-    const npcListEl = document.getElementById("npcList");
-    const npcMetaEl = document.getElementById("npcMeta");
-    const stateSelect = document.getElementById("stateSelect");
-    const affinitySelect = document.getElementById("affinitySelect");
-    const dialogueBox = document.getElementById("dialogueBox");
-    const barkIdLabel = document.getElementById("barkIdLabel");
-    const barkLine = document.getElementById("barkLine");
-    const inspector = document.getElementById("inspector");
+    function setAffinityTier(nextTier) {
+      affinityTier = nextTier;
+      render();
+    }
 
-    function resolveBark(npc) {
-      if (softLockActive) return npc.bark_ids.fallback;
-      const st = npc.quest_flags.state;
-      if (st === "available") return npc.bark_ids.quest_offer;
-      if (st === "completed" || st === "ready_to_turn_in") return npc.bark_ids.quest_complete;
-      return npc.bark_ids.idle;
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function syncModeUI() {
+      const isTimed = mode === "timed";
+      document.getElementById("modeTimed").classList.toggle("active", isTimed);
+      document.getElementById("modeCasual").classList.toggle("active", !isTimed);
+      document.getElementById("timerPill").classList.toggle("hidden", !isTimed || idx >= ROUNDS.length);
+      document.getElementById("timerBar").classList.toggle("hidden", !isTimed || idx >= ROUNDS.length);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (timeLeft / SECONDS_PER_STALL) * 100);
+      const urgent = mode === "timed" && timeLeft <= 5 && idx < ROUNDS.length;
+      document.getElementById("timeLeft").textContent = `${timeLeft}s`;
+      document.getElementById("timerPill").classList.toggle("urgent", urgent);
+      const fill = document.getElementById("timerFill");
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle("urgent", urgent);
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (mode !== "timed" || idx >= ROUNDS.length) {
+        syncModeUI();
+        return;
+      }
+
+      timeLeft = SECONDS_PER_STALL;
+      syncModeUI();
+      updateTimerUI();
+
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerUI();
+
+        if (timeLeft <= 0) {
+          stopTimer();
+          const round = ROUNDS[idx];
+          const stallName = round.npc.split("—")[0].trim();
+          const fallbackId = round.softLockBarkId || round.barkId || "bark_timeout_fallback";
+          barkHistory.push(fallbackId);
+          score -= 15;
+          trust = clamp(trust - 10, 0, 100);
+          affinityTier = deriveAffinityTier(trust);
+          risk = clamp(risk + 20, 0, 100);
+          const logEl = document.getElementById("log");
+          logEl.className = "log warn";
+          logEl.textContent = `${stallName} [${fallbackId}]: Time expired — missed audit logged.`;
+          idx += 1;
+          render();
+        }
+      }, 1000);
+    }
+
+    function setMode(nextMode) {
+      if (nextMode === mode) return;
+      mode = nextMode;
+      syncModeUI();
+
+      if (idx >= ROUNDS.length) {
+        stopTimer();
+        return;
+      }
+
+      if (mode === "casual") {
+        stopTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function applyChoice(round, choice) {
+      const gate = checkChoiceUnlocked(choice);
+      if (!gate.unlocked) {
+        const logId = choice.lockedBarkId || "bark_gated_fallback";
+        barkHistory.push(logId);
+        const logEl = document.getElementById("log");
+        logEl.className = "log warn";
+        logEl.textContent = `Locked [${logId}]: Needs ${gate.reason}.`;
+        return;
+      }
+
+      const bonus = mode === "timed" ? Math.max(0, Math.ceil(timeLeft / 2)) : 0;
+      stopTimer();
+      score += choice.dScore + bonus;
+      speedBonusTotal += bonus;
+      trust = clamp(trust + choice.dTrust, 0, 100);
+      affinityTier = deriveAffinityTier(trust);
+      risk = clamp(risk + choice.dRisk, 0, 100);
+      barkHistory.push(choice.barkId);
+
+      const stallName = round.npc.split("—")[0].trim();
+      const logEl = document.getElementById("log");
+      logEl.className = "log " + (choice.dRisk > 15 || choice.dScore < 0 ? "warn" : "ok");
+      const bonusText = bonus > 0 ? ` (+${bonus} speed)` : "";
+      logEl.textContent = `${stallName} [${choice.barkId}]: ${choice.note}${bonusText}`;
+      idx += 1;
+      render();
     }
 
     function render() {
-      npcListEl.innerHTML = "";
-      npcs.forEach((npc, idx) => {
+      syncGateSelectors();
+      document.getElementById("score").textContent = score;
+      document.getElementById("trust").textContent = trust;
+      document.getElementById("risk").textContent = risk;
+
+      const actionsEl = document.getElementById("actions");
+      actionsEl.innerHTML = "";
+
+      if (idx >= ROUNDS.length) {
+        stopTimer();
+        syncModeUI();
+
+        const passed = score >= 80 && risk <= 35;
+        document.getElementById("progress").textContent = "Shift Complete";
+        document.getElementById("npc").textContent = passed ? "Audit Passed" : "Audit Needs Review";
+        document.getElementById("quote").textContent = passed
+          ? "You cleared the stalls, resolved soft-locks, and kept harbor trust intact."
+          : "Too much risk, expired timers, or lost trust accumulated during the lantern shift.";
+        document.getElementById("clue").textContent =
+          `Score: ${score} (+${speedBonusTotal} speed) · Trust: ${trust} (${affinityTier}) · Risk: ${risk} · Barks: ${barkHistory.join(" → ") || "none"}`;
+
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "npc-btn" + (idx === activeIndex ? " active" : "");
-        btn.textContent = `${npc.name} — ${npc.role}`;
-        btn.onclick = () => { activeIndex = idx; softLockActive = false; render(); };
-        npcListEl.appendChild(btn);
+        btn.className = "choice-btn primary";
+        btn.textContent = "Play Again";
+        btn.onclick = () => {
+          idx = 0;
+          score = 0;
+          trust = 70;
+          risk = 0;
+          speedBonusTotal = 0;
+          questState = "open_audit";
+          affinityTier = "neutral";
+          barkHistory = [];
+          render();
+        };
+        actionsEl.appendChild(btn);
+        return;
+      }
+
+      const r = ROUNDS[idx];
+      document.getElementById("progress").textContent = `Stall ${idx + 1} of ${ROUNDS.length} · [${r.barkId}]`;
+      document.getElementById("npc").textContent = r.npc;
+      document.getElementById("quote").textContent = r.quote;
+      document.getElementById("clue").textContent = `${r.clue} · Gate: ${questState} / ${affinityTier}`;
+
+      r.choices.forEach((c) => {
+        const gate = checkChoiceUnlocked(c);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.disabled = !gate.unlocked;
+        btn.innerHTML = gate.unlocked
+          ? `${c.label}<span class="req-note">${c.barkId}</span>`
+          : `🔒 ${c.label}<span class="req-note">Requires ${gate.reason}</span>`;
+        btn.onclick = () => applyChoice(r, c);
+        actionsEl.appendChild(btn);
       });
 
-      const npc = npcs[activeIndex];
-      npcMetaEl.textContent = `${npc.npc_id} · ${npc.schedule.zone} (${npc.schedule.active_window}) · Voice: ${npc.voice_tag}`;
-      stateSelect.value = npc.quest_flags.state;
-      affinitySelect.value = String(npc.quest_flags.affinity_tier);
-
-      const barkId = resolveBark(npc);
-      dialogueBox.className = "dialogue-box" + (softLockActive ? " softlock" : "");
-      barkIdLabel.textContent = `Resolved bark_id: ${barkId} · Quest: ${npc.quest_flags.quest_id}`;
-      barkLine.textContent = `"${BARK_TABLE[barkId]}"`;
-
-      inspector.textContent = JSON.stringify({ ...npc, resolved_bark_id: barkId, soft_lock_simulated: softLockActive }, null, 2);
+      if (!timerId && mode === "timed") {
+        startTimer();
+      } else {
+        syncModeUI();
+      }
     }
-
-    stateSelect.onchange = () => { npcs[activeIndex].quest_flags.state = stateSelect.value; render(); };
-    affinitySelect.onchange = () => { npcs[activeIndex].quest_flags.affinity_tier = Number(affinitySelect.value); render(); };
-    document.getElementById("softLockBtn").onclick = () => { softLockActive = !softLockActive; render(); };
-    document.getElementById("resetBtn").onclick = () => { npcs = JSON.parse(JSON.stringify(baseline)); softLockActive = false; render(); };
 
     render();
   </script>
